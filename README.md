@@ -7,6 +7,7 @@ A full-stack Tic-Tac-Toe application. The project evolved from a simple console 
 *   **Play vs AI:** An unbeatable computer opponent powered by the Minimax algorithm.
 *   **Multiplayer (PvP):** Create network games and join matches with other players.
 *   **JWT Authentication:** Secure endpoints using Access and Refresh tokens (Spring Security).
+*   **Password Hashing:** User passwords are securely hashed using BCrypt before being stored in the database.
 *   **Database Integration:** Persistent storage for users, games, and history using PostgreSQL (Spring Data JPA + Hibernate).
 *   **Game History:** View all completed matches for the current user.
 *   **Leaderboard:** Player rankings sorted by win ratio (powered by complex SQL queries).
@@ -17,7 +18,7 @@ A full-stack Tic-Tac-Toe application. The project evolved from a simple console 
 *   **Language:** Java 21
 *   **Framework:** Spring Boot 3 (Web, Security, Data JPA)
 *   **Database:** PostgreSQL
-*   **Authentication:** JSON Web Tokens (JJWT)
+*   **Authentication:** JSON Web Tokens (JJWT) & BCrypt
 *   **Build Tool:** Gradle (Kotlin DSL)
 *   **Testing:** JUnit 5, Mockito
 *   **Frontend:** HTML5, CSS3, Vanilla JavaScript
@@ -42,13 +43,16 @@ Create the database:
 docker exec -it tictactoe-db psql -U postgres -c "CREATE DATABASE tictactoe_db;"
 ```
 
-### 2. Application Configuration
-Configure your database credentials in `src/main/resources/application.properties`:
+### 2. Application Configuration (Local Secrets)
+For security reasons, real credentials are not stored in the repository. The application uses Spring Profiles to load local secrets.
+
+1. Create a file named `application-local.properties` in `src/main/resources/`.
+2. Add your database credentials and a strong JWT secret key to this file:
 ```properties
-spring.datasource.url=jdbc:postgresql://localhost:5432/tictactoe_db
-spring.datasource.username=postgres
-spring.datasource.password=postgres
+spring.datasource.password=your_db_password
+jwt.secret=your_generated_jwt_secret_at_least_32_chars_long
 ```
+*(Note: This file is added to `.gitignore` and will not be committed. The main `application.properties` contains default fallback values for development).*
 
 ### 3. Run the App
 ```bash
@@ -59,7 +63,7 @@ The application will be available at: **http://localhost:8080**
 ## 📡 API Endpoints
 
 ### Authentication (`/auth`)
-*   `POST /auth/register` — Register a new user.
+*   `POST /auth/register` — Register a new user (password is automatically hashed).
 *   `POST /auth/login` — Log in (returns `accessToken` and `refreshToken`).
 *   `POST /auth/refresh` — Refresh an expired Access token using a Refresh token.
 
