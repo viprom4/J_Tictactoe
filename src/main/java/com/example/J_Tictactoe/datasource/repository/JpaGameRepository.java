@@ -29,10 +29,10 @@ public interface JpaGameRepository extends CrudRepository<GameEntity, UUID> {
        "         SUM(CASE WHEN status = 'O_WINS' THEN 1 ELSE 0 END) as wins, " +
        "         SUM(CASE WHEN status = 'X_WINS' THEN 1 ELSE 0 END) as losses, " +
        "         SUM(CASE WHEN status = 'DRAW' THEN 1 ELSE 0 END) as draws " +
-       "  FROM games WHERE player2 IS NOT NULL AND status IN ('X_WINS', 'O_WINS', 'DRAW') GROUP BY player2 " + // <-- Добавили условие
+       "  FROM games WHERE player2 IS NOT NULL AND status IN ('X_WINS', 'O_WINS', 'DRAW') GROUP BY player2 " +
        ") AS stats " +
        "GROUP BY user_id, wins, losses, draws " +
-       "HAVING (CAST(SUM(wins) AS numeric) / NULLIF(SUM(wins + losses + draws), 0)) > 0 " + // <-- Отсекаем нулевой винрейт
+       "HAVING (CAST(SUM(wins) AS numeric) / NULLIF(SUM(wins + losses + draws), 0)) > 0 " +
        "ORDER BY win_ratio DESC " +
        "LIMIT :n", nativeQuery = true)
     List<Object[]> findTopPlayers(@Param("n") int n);

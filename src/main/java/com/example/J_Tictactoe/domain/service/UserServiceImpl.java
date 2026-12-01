@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.UUID;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.example.J_Tictactoe.datasource.repository.UserRepository;
 import com.example.J_Tictactoe.domain.model.Role;
@@ -26,7 +27,8 @@ public class UserServiceImpl implements UserService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    @Override 
+    @Override
+    @Transactional
     public boolean register(SignUpRequest request) {
         if(existsByLogin(request.getLogin())) {
             return false;
@@ -42,6 +44,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public JwtResponse login(JwtRequest request) {
         User user = userRepository.findByLogin(request.getLogin());
         
@@ -56,6 +59,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public JwtResponse refreshToken(String refreshToken) {
         if (!jwtProvider.validateRefreshToken(refreshToken)) {
             throw new IllegalArgumentException("Invalid refresh token");
@@ -72,6 +76,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override 
+    @Transactional(readOnly = true)
     public User getUserById(UUID id) {
         return userRepository.findById(id);
     }

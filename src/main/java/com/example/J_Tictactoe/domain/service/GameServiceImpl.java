@@ -10,6 +10,7 @@ import com.example.J_Tictactoe.domain.model.GameBoard;
 import com.example.J_Tictactoe.domain.model.GameResult;
 import com.example.J_Tictactoe.domain.model.GameStatus;
 import com.example.J_Tictactoe.web.model.LeaderboardResponse;
+import org.springframework.transaction.annotation.Transactional;
 
 public class GameServiceImpl implements GameService {
     private final GameRepository gameRepository;
@@ -22,7 +23,7 @@ public class GameServiceImpl implements GameService {
         this.userService = userService;
     }
 
-    @Override 
+    @Override
     public Game getNextMove(Game game) {
         if (checkGameOver(game.getBoard()) != GameResult.IN_PROGRESS) {
             return game;
@@ -61,12 +62,14 @@ public class GameServiceImpl implements GameService {
         return GameRules.checkGameOver(gameBoard);
     }
 
-    @Override 
+    @Override
+    @Transactional(readOnly = true)
     public Game getGame(UUID id) {
         return gameRepository.findById(id);
     }
 
     @Override
+    @Transactional
     public Game processUserMove(UUID id, GameBoard submittedBoard) {
         Game game = gameRepository.findById(id);
 
@@ -119,6 +122,7 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
+    @Transactional
     public Game createGameWithBot(UUID player1Id) {
         Game game = new Game(player1Id);
         gameRepository.save(game);
@@ -126,6 +130,7 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
+    @Transactional
     public Game createMultiplayerGame(UUID player1Id) {
         Game game = new Game(player1Id, true);
         gameRepository.save(game);
@@ -133,11 +138,13 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Game> getAvailableGames() {
         return gameRepository.findByStatus(GameStatus.WAITING_FOR_PLAYERS);
     }
 
     @Override 
+    @Transactional
     public Game joinGame(UUID gameId, UUID player2Id) {
         Game game = gameRepository.findById(gameId);
         if (game.getStatus() != GameStatus.WAITING_FOR_PLAYERS || game.getPlayer2() != null) {
@@ -151,12 +158,14 @@ public class GameServiceImpl implements GameService {
         return game;
     }
 
-    @Override 
+    @Override
+    @Transactional(readOnly = true)
     public List<Game> getCompletedGames(UUID userId) {
         return gameRepository.findCompletedGamesByUserId(userId);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<LeaderboardResponse> getLeaderboard(int n) {
         List<Object[]> topPlayers = gameRepository.findTopPlayers(n);
         List<LeaderboardResponse> leaderboardResponses = new ArrayList<>();
@@ -178,6 +187,7 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
+    @Transactional
     public void cancelGame(UUID gameId, UUID userId) {
         Game game = gameRepository.findById(gameId);
         
